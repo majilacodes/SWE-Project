@@ -6,7 +6,6 @@ import { useRouter, usePathname } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import {
   LayoutDashboard,
-  Workflow,
   FileText,
   Shield,
   Bot,
@@ -66,22 +65,10 @@ const navigationItems = [
     description: "AI-powered markdown editor",
   },
   {
-    title: "Workflows",
-    url: "/workflows",
-    icon: Workflow,
-    description: "AI automation flows",
-  },
-  {
     title: "Documents",
     url: "/documents",
     icon: FileText,
     description: "Upload & AI analysis",
-  },
-  {
-    title: "Agents",
-    url: "/agents",
-    icon: Bot,
-    description: "AI agent management",
   },
   {
     title: "Compliance",
@@ -112,12 +99,6 @@ const navigationItems = [
     url: "/settings",
     icon: Settings,
     description: "Account & preferences",
-  },
-  {
-    title: "Billing",
-    url: "/billing",
-    icon: CreditCard,
-    description: "Plans & usage",
   },
   {
     title: "Help",

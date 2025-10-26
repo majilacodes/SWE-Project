@@ -194,7 +194,7 @@ The AI will extract: business name, review period, compliance areas, business ty
     setShowPromptDialog(false);
 
     try {
-      const response = await fetch('/api/generate-document', {
+        const response = await fetch('http://localhost:8000/generate-document', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

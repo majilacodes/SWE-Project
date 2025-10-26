@@ -11,6 +11,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   Dialog,
   DialogContent,
@@ -248,16 +250,14 @@ export default function ChatPage() {
     setConversationHistory(updatedHistory);
 
     try {
-      // Make API call to OpenAI
-      const response = await fetch('/api/chat', {
+      // Make API call to FastAPI backend
+      const response = await fetch('http://localhost:8000/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          messages: updatedHistory,
-          agentId: selectedAgent.id,
-          context: getBusinessContext(),
+          message: currentInput,
         }),
       });
 
@@ -269,19 +269,19 @@ export default function ChatPage() {
 
       if (data.success) {
         const agentResponse: Message = {
-          id: data.message.id,
+          id: Date.now().toString(),
           type: "agent",
-          content: data.message.content,
-          timestamp: new Date(data.message.timestamp),
+          content: data.response,
+          timestamp: new Date(data.timestamp),
           sender: selectedAgent.name,
           avatar: selectedAgent.avatar,
           status: "sent",
         };
 
         setMessages(prev => [...prev, agentResponse]);
-        
+
         // Add agent response to conversation history
-        setConversationHistory(prev => [...prev, { role: "assistant", content: data.message.content }]);
+        setConversationHistory(prev => [...prev, { role: "assistant", content: data.response }]);
       } else {
         throw new Error(data.error || 'Failed to get response');
       }
@@ -344,7 +344,7 @@ export default function ChatPage() {
   };
 
   // Handle key press
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
@@ -471,7 +471,20 @@ export default function ChatPage() {
                             </AvatarFallback>
                           </Avatar>
                           <div className="bg-white border border-[#D1C4B8] rounded-2xl rounded-bl-md px-4 py-3">
-                            <p className="text-sm text-[#2A2A2A]">{message.content}</p>
+                            <div className="chat-markdown">
+                              <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
+                                components={{
+                                  a: ({href, children}) => (
+                                    <a href={href} target="_blank" rel="noopener noreferrer">
+                                      {children}
+                                    </a>
+                                  ),
+                                }}
+                              >
+                                {message.content}
+                              </ReactMarkdown>
+                            </div>
                           </div>
                         </div>
 
@@ -570,7 +583,7 @@ export default function ChatPage() {
                 <Textarea
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  onKeyPress={handleKeyPress}
+                  onKeyDown={handleKeyDown}
                   placeholder={`Ask ${selectedAgent.name} about legal, tax, or compliance matters...`}
                   className="min-h-[44px] max-h-32 resize-none border-[#D1C4B8] focus:border-[#8B4513] rounded-2xl pr-12"
                   rows={1}

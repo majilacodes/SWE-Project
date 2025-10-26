@@ -94,4 +94,7 @@ tmp/
 # Database
 *.db
 *.sqlite
-*.sqlite3 
+*.sqlite3
+
+# Exclude specific backend
+goat-backend/ 
